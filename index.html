@@ -120,6 +120,7 @@ dt{font-size:14px}dd{margin:0;font-size:32px;line-height:1.1}
 section{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
 h2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:8px 16px;font-size:21px;font-weight:400;border-bottom:3px solid var(--ink);background:var(--h)}
 h2 small{font-size:15px}
+h2 strong{display:inline-block;margin-left:10px;padding:1px 12px;font-size:18px;font-weight:400;background:var(--paper);border:2px solid var(--ink);border-radius:16px}
 .p{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:5px 14px}
 .p i{flex:0 0 100%;font-style:normal;font-size:14px;line-height:1.3;color:#0b6b48}
 .p+.p{border-top:2px dashed #dbe2ee}
@@ -255,7 +256,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   }
 
   const row = p => `<div class="p${p.lit === 6 ? ' six' : ''}"><b>${esc(p.name)}</b>${p.guests ? `<em>來賓 ${p.guests}</em>` : ''}${p.lamps.map((x, i) => bulb(x, i, fresh.has(`${p.name}|${i}`) ? ' new' : '')).join('')}${p.courses.length ? `<i>培訓：${esc(p.courses.join('、'))}</i>` : ''}</div>`;
-  const card = (title, note, color, rows) => `<section><h2 style="--h:${color}">${esc(title)}<small>${esc(note)}</small></h2>${rows.map(row).join('')}</section>`;
+  const card = (title, note, color, rows, sum) => `<section><h2 style="--h:${color}"><span>${esc(title)}${sum === undefined ? '' : `<strong>共 ${sum} 盞</strong>`}</span><small>${esc(note)}</small></h2>${rows.map(row).join('')}</section>`;
 
   function draw() {
     const count = f => people.filter(f).length, add = k => people.reduce((a, p) => a + p[k], 0);
@@ -269,7 +270,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     for (const p of show) groups.set(p.g, [...(groups.get(p.g) || []), p]);
     let html = '';
     if (view === 'group') {
-      html = [...groups].map(([g, m]) => card(`第 ${g} 組`, `小組長 ${m[0].lead}`, hue(g), m)).join('');
+      // 總燈數算全組，不受姓名搜尋影響
+      const sums = new Map(teams(people).map(t => [t.g, t.lit]));
+      html = [...groups].map(([g, m]) => card(`第 ${g} 組`, `小組長 ${m[0].lead}`, hue(g), m, sums.get(g))).join('');
     } else if (view === 'rank') {
       for (let c = 6; c >= 0; c--) {
         const m = show.filter(p => p.lit === c).sort((a, b) => b.guests - a.guests);
